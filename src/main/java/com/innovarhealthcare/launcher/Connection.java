@@ -76,7 +76,18 @@ public class Connection {
     public boolean isSslProtocolsCustom() { return sslProtocolsCustom; }
     public void setSslProtocolsCustom(boolean sslProtocolsCustom) { this.sslProtocolsCustom = sslProtocolsCustom; }
     public String getSslProtocols() { return sslProtocols; }
-    public void setSslProtocols(String sslProtocols) { this.sslProtocols = sslProtocols; }
+    /** SECURITY: strip control chars from user-editable fields so they cannot be
+     * abused as JVM option injection vectors if ever passed to a process command line. */
+    private static String sanitize(String s) {
+        if (s == null) { return null; }
+        StringBuilder sb = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (!Character.isISOControl(c)) { sb.append(c); }
+        }
+        return sb.toString();
+    }
+    public void setSslProtocols(String sslProtocols) { this.sslProtocols = sanitize(sslProtocols); }
     public boolean isSslCipherSuitesCustom() { return sslCipherSuitesCustom; }
     public void setSslCipherSuitesCustom(boolean sslCipherSuitesCustom) { this.sslCipherSuitesCustom = sslCipherSuitesCustom; }
     public String getSslCipherSuites() { return sslCipherSuites; }

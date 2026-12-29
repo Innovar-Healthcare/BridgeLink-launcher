@@ -18,6 +18,15 @@ import java.util.List;
 public class ProcessLauncher {
     private static final String LOG_FILE = "process-launcher-debug.log";
     private static final boolean DEBUG = false;
+    private static String sanitize(String s) {
+        if (s == null) { return ""; }
+        StringBuilder sb = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (!Character.isISOControl(c)) { sb.append(c); }
+        }
+        return sb.toString();
+    }
     
     // Overloaded method for backward compatibility
     public void launch(JavaConfig javaConfig, Credential credential, CodeBase codeBase, boolean isShowConsole) throws Exception {
@@ -114,6 +123,15 @@ public class ProcessLauncher {
             File jarFile = new File(jarPath);
             log("   [" + (i + 1) + "] " + jarPath + " (exists: " + jarFile.exists() + ", size: " + jarFile.length() + " bytes)");
         }
+        // Propagate TLS truststore settings to the child client JVM, so a custom
+        // truststore set on the launcher is honored by the launched Administrator client too.
+        String ts = System.getProperty("javax.net.ssl.trustStore");
+        if (ts != null && !ts.trim().isEmpty()) {
+            command.add("-Djavax.net.ssl.trustStore=" + ts);
+            String tsp = System.getProperty("javax.net.ssl.trustStorePassword");
+            if (tsp != null) { command.add("-Djavax.net.ssl.trustStorePassword=" + tsp); }
+        }
+
         command.add("-cp");
         String fullClasspath = String.join(File.pathSeparator, codeBase.getClasspath());
         log("📝 Full classpath: " + fullClasspath);
@@ -122,8 +140,13 @@ public class ProcessLauncher {
         // Use the standard main class for all platforms
         command.add(codeBase.getMainClass());
         
-        for(String arg : codeBase.getArguments()) {
-            command.add(arg);
+        for (String arg : codeBase.getArguments()) {
+            // SECURITY: strip control chars (incl. line breaks) from JNLP-supplied
+            // arguments so a malicious JNLP cannot inject extra JVM options (CVE-2026-107872/107876 class)
+            String clean = sanitize(arg);
+            if (!clean.isEmpty()) {
+                command.add(clean);
+            }
         }
 
         if(StringUtils.isNotBlank(credential.getUsername())){
@@ -144,6 +167,7 @@ public class ProcessLauncher {
                 log("   [" + i + "] " + part);
             }
         }
+
 
         ProcessBuilder targetPb = new ProcessBuilder(command);
         targetPb.redirectErrorStream(true);
