@@ -65,7 +65,7 @@ import java.util.UUID;
 
 public class BridgeLinkLauncher extends Application implements Progress {
     private static final boolean DEVELOP = false;
-    private static final String VERSION = DEVELOP ? "Development 1.2.0" : "1.2.0";
+    private static final String VERSION = DEVELOP ? "Development 1.3.1" : "1.3.1";
     private static final String LOG_FILE = "BridgeLinkLauncher-debug.log";
     private static final boolean DEBUG = false;
     private Image LAUNCHER_ICON;
@@ -1410,7 +1410,8 @@ public class BridgeLinkLauncher extends Application implements Progress {
         }
     }
     public static void main(String[] args) {
-        SSLBypass.disableSSLVerification();
+        // SECURITY: Trust-On-First-Use instead of the old trust-all SSL bypass.
+        TrustOnFirstUse.install();
         Application.launch(BridgeLinkLauncher.class, args);
     }
 }

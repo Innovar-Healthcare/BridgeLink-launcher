@@ -9,6 +9,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
+import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
@@ -66,8 +67,7 @@ public class DownloadJNLP {
         String mainClass = "com.mirth.connect.client.ui.Mirth";
         try {
             URL url = new URL(jnlpUrl);
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder builder = factory.newDocumentBuilder();
+            DocumentBuilder builder = newSecureDocumentBuilder();
             Document doc = builder.parse(url.openStream());
 
 
@@ -147,13 +147,29 @@ public class DownloadJNLP {
         return new CodeBase(classpath, mainClass, host, bridgeVersion, arguments);
     }
 
+    /**
+     * Hardened DocumentBuilder: DOCTYPE and external entities disabled to prevent
+     * XXE (XML External Entity) injection when parsing JNLP files received from a
+     * server (OWASP XXE Prevention Cheat Sheet).
+     */
+    private static DocumentBuilder newSecureDocumentBuilder() throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+        factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        factory.setXIncludeAware(false);
+        factory.setExpandEntityReferences(false);
+        return factory.newDocumentBuilder();
+    }
+
     private ExtensionInfo parseExtensionJnlp(String extJnlpUrl) {
         log("🔍 Fetching Extension JNLP: " + extJnlpUrl);
 
         try {
             URL url = new URL(extJnlpUrl);
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder builder = factory.newDocumentBuilder();
+            DocumentBuilder builder = newSecureDocumentBuilder();
             Document doc = builder.parse(url.openStream());
 
             String extensionName = new File(new URL(extJnlpUrl).getPath()).getName().replace(".jnlp", "");

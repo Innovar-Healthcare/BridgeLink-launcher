@@ -40,3 +40,4 @@ build/
 /cache/
 /jre/
 /openjfx/
+dependency-reduced-pom.xml
