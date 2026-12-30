@@ -9,6 +9,9 @@ import java.util.regex.Pattern;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.io.File;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 
 
 public class JavaConfig {
@@ -85,6 +88,20 @@ public class JavaConfig {
         }
 
         // Choose the expected bundled layout
+        // jpackage JDK 9+ puts the runtime in <install>/runtime — resolve it ABSOLUTELY
+        // from the jar location (<install>/app), independent of the process working directory
+        try {
+            String jarPath = URLDecoder.decode(
+                    JavaConfig.class.getProtectionDomain().getCodeSource().getLocation().toURI().getPath(),
+                    StandardCharsets.UTF_8.name());
+            Path appDir = new File(jarPath).getParentFile().toPath();
+            Path rt = appDir.resolve("..").resolve("runtime").resolve("bin").resolve(exe).normalize();
+            if (Files.isExecutable(rt)) {
+                return rt.toString();
+            }
+        } catch (Exception ignored) {
+        }
+
         Path candidate;
         if ("Java 17".equals(javaHome)) {
             if (mac) {

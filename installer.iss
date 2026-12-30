@@ -1,5 +1,5 @@
 #define MyAppName "BridgeLink Administrator Launcher (OMSIC)"
-#define MyAppVersion "1.3.1.3"
+#define MyAppVersion "1.3.1.4"
 #define MyAppPublisher "OMSIC s.r.l."
 #define MyAppExeName "BridgeLink-Launcher-OMSIC.exe"
 #define AppId "{{7C9E2A41-3B5D-4F68-9A2C-EDP2662BRIDGELINK}}"
@@ -14,7 +14,7 @@ DefaultDirName={autopf}\BridgeLink-Launcher-OMSIC
 DefaultGroupName=BridgeLink
 DisableProgramGroupPage=yes
 OutputDir=..\..\dist
-OutputBaseFilename=BridgeLink-Launcher-OMSIC-1.3.1.3-setup
+OutputBaseFilename=BridgeLink-Launcher-OMSIC-1.3.1.4-setup
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
