@@ -65,7 +65,7 @@ import java.util.UUID;
 
 public class BridgeLinkLauncher extends Application implements Progress {
     private static final boolean DEVELOP = false;
-    private static final String VERSION = DEVELOP ? "Development 1.3.1" : "1.3.1";
+    private static final String VERSION = DEVELOP ? "Development 1.3.1.3" : "1.3.1.3";
     private static final String LOG_FILE = "BridgeLinkLauncher-debug.log";
     private static final boolean DEBUG = false;
     private Image LAUNCHER_ICON;
@@ -533,6 +533,7 @@ public class BridgeLinkLauncher extends Application implements Progress {
             prefs.putDouble("window.height", stage.getHeight());
             prefs.putDouble("window.x", stage.getX());
             prefs.putDouble("window.y", stage.getY());
+            try { prefs.flush(); } catch (Exception ignored) {}
         });
 
         stage.show();
@@ -667,7 +668,14 @@ public class BridgeLinkLauncher extends Application implements Progress {
                             Connection groupConn = new Connection(null, "", null, null, null, null, null,
                                     null, false, false, null, false, null, false, null, null, groupName, null, false, false, null, false);
                             TreeItem<Connection> item = new TreeItem<>(groupConn);
-                            item.setExpanded(true);
+                            // Remember expanded/collapsed state of each group across runs
+                            java.util.prefs.Preferences prefs = java.util.prefs.Preferences.userNodeForPackage(BridgeLinkLauncher.class);
+                            String key = "tree.expanded." + k;
+                            item.setExpanded(prefs.getBoolean(key, true));
+                            item.expandedProperty().addListener((obs, oldV, newV) -> {
+                                    prefs.putBoolean(key, newV.booleanValue());
+                                    try { prefs.flush(); } catch (Exception ignored) {}
+                            });
                             return item;
                         });
 
