@@ -110,6 +110,16 @@ public class JavaConfig {
             return alt1.toString();
         }
 
+        // Fallback 1b: jpackage JDK 9+ layout — runtime/bin/java next to the launcher exe
+        Path runtime = Paths.get("runtime", "bin", exe);
+        if (Files.isExecutable(runtime)) {
+            return runtime.toString();
+        }
+        Path runtimeUp = Paths.get("..", "runtime", "bin", exe);
+        if (Files.isExecutable(runtimeUp)) {
+            return runtimeUp.toString();
+        }
+
         // Fallback 2: JAVA_HOME if set
         String javaHomeEnv = System.getenv("JAVA_HOME");
         if (javaHomeEnv != null && !javaHomeEnv.isEmpty()) {
