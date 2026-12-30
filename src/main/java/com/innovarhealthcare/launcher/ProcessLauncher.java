@@ -28,6 +28,22 @@ public class ProcessLauncher {
         return sb.toString();
     }
     
+    // Directory containing the launcher jar (<install>\app); child processes run with this as CWD
+    // so that relative paths (lib/..., app/..., runtime/...) always resolve.
+    private static File appDir() {
+        try {
+            String jarPath = java.net.URLDecoder.decode(
+                    ProcessLauncher.class.getProtectionDomain().getCodeSource().getLocation().toURI().getPath(),
+                    java.nio.charset.StandardCharsets.UTF_8.name());
+            File dir = new File(jarPath).getParentFile();
+            if (dir != null && dir.isDirectory()) {
+                return dir;
+            }
+        } catch (Exception ignored) {
+        }
+        return new File(System.getProperty("user.dir"));
+    }
+
     // Overloaded method for backward compatibility
     public void launch(JavaConfig javaConfig, Credential credential, CodeBase codeBase, boolean isShowConsole) throws Exception {
         launch(javaConfig, credential, codeBase, isShowConsole, null, null);
@@ -171,6 +187,7 @@ public class ProcessLauncher {
 
         ProcessBuilder targetPb = new ProcessBuilder(command);
         targetPb.redirectErrorStream(true);
+        targetPb.directory(appDir()); // child processes use paths relative to the app dir
 
         log("🚀 Starting process...");
         // Debug: Print the command being executed (useful for troubleshooting)
@@ -218,6 +235,7 @@ public class ProcessLauncher {
             consoleCommand.add("com.innovarhealthcare.launcher.JavaConsoleDialog");
             
             ProcessBuilder consolePb = new ProcessBuilder(consoleCommand);
+            consolePb.directory(appDir());
 
             // Start Console Process
             Process consoleProcess = consolePb.start();

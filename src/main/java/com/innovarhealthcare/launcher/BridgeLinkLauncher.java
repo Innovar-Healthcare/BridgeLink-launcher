@@ -65,7 +65,7 @@ import java.util.UUID;
 
 public class BridgeLinkLauncher extends Application implements Progress {
     private static final boolean DEVELOP = false;
-    private static final String VERSION = DEVELOP ? "Development 1.3.1.4" : "1.3.1.4";
+    private static final String VERSION = DEVELOP ? "Development 1.3.1.5" : "1.3.1.5";
     private static final String LOG_FILE = "BridgeLinkLauncher-debug.log";
     private static final boolean DEBUG = false;
     private Image LAUNCHER_ICON;
