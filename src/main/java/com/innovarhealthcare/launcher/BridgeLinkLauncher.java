@@ -513,6 +513,28 @@ public class BridgeLinkLauncher extends Application implements Progress {
 
         Scene scene = new Scene(root, 800, 600);
         stage.setScene(scene);
+
+        // Remember window geometry across runs (like browsers do)
+        java.util.prefs.Preferences prefs = java.util.prefs.Preferences.userNodeForPackage(BridgeLinkLauncher.class);
+        double w = prefs.getDouble("window.width", 800);
+        double h = prefs.getDouble("window.height", 600);
+        double x = prefs.getDouble("window.x", Double.NaN);
+        double y = prefs.getDouble("window.y", Double.NaN);
+        if (w > 0 && h > 0) {
+            stage.setWidth(w);
+            stage.setHeight(h);
+        }
+        if (!Double.isNaN(x) && !Double.isNaN(y)) {
+            stage.setX(x);
+            stage.setY(y);
+        }
+        stage.setOnHiding(e -> {
+            prefs.putDouble("window.width", stage.getWidth());
+            prefs.putDouble("window.height", stage.getHeight());
+            prefs.putDouble("window.x", stage.getX());
+            prefs.putDouble("window.y", stage.getY());
+        });
+
         stage.show();
 
         newButton.requestFocus();
