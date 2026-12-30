@@ -537,8 +537,15 @@ public class BridgeLinkLauncher extends Application implements Progress {
         }
 
         // Set up data and cache folders
-        dataFolder = new File(appDir, "data");
-        cacheFolder = new File(appDir, "cache");
+        // Per-user data/cache in %APPDATA%\BridgeLink-Launcher: writable without admin
+        // rights and keeps the Program Files install dir clean/read-only
+        String userDataRoot = System.getenv("APPDATA");
+        if (userDataRoot == null || userDataRoot.isEmpty()) {
+            userDataRoot = System.getProperty("user.home");
+        }
+        File appDataDir = new File(userDataRoot, "BridgeLink-Launcher");
+        dataFolder = new File(appDataDir, "data");
+        cacheFolder = new File(appDataDir, "cache");
 
         // Copy resource icons to data/icons folder
         copyResourceIconsToDataFolder();
