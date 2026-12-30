@@ -87,6 +87,12 @@ public class JavaConfig {
             System.err.println("Warning: Custom Java home not executable: " + customPath);
         }
 
+        // Best: the JRE this launcher is running on IS the bundled runtime (jpackage layout)
+        Path selfRuntime = Paths.get(System.getProperty("java.home"), "bin", exe);
+        if (Files.isExecutable(selfRuntime)) {
+            return selfRuntime.toString();
+        }
+
         // Choose the expected bundled layout
         // jpackage JDK 9+ puts the runtime in <install>/runtime — resolve it ABSOLUTELY
         // from the jar location (<install>/app), independent of the process working directory
